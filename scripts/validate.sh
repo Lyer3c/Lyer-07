@@ -38,6 +38,9 @@ done
 
 grep -F '.local-backups/' .gitignore >/dev/null || fail '.gitignore must exclude .local-backups/'
 grep -F 'local.conf' .gitignore >/dev/null || fail '.gitignore must exclude local.conf'
+grep -F 'local-rules.md' .gitignore >/dev/null || fail '.gitignore must exclude local-rules.md'
+grep -F 'local-rules.md' README.md >/dev/null || fail 'README.md must document local-rules.md'
+grep -F 'local-rules.md' AGENTS.md >/dev/null || fail 'AGENTS.md must document local-rules.md'
 grep -F '{{ASTER_ACME_ROOT}}' project-rules/aster-acme.md >/dev/null || fail 'project rule placeholder is missing'
 if grep -F 'extract_custom_tail' scripts/install.sh >/dev/null 2>&1; then
 	fail 'installer must not preserve an unmanaged trailing block'
@@ -53,9 +56,13 @@ for rule_file in bootstrap.md identity.md collaboration-preferences.md engineeri
 	fi
 done
 
+if grep -F '调整全局工作流时' README.md AGENTS.md collaboration-preferences.md >/dev/null 2>&1; then
+	fail 'local-only global workflow rule leaked into public tracked files'
+fi
+
 if git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-	if git -C "$repo_dir" ls-files local.conf .local-backups | grep . >/dev/null 2>&1; then
-		fail 'local.conf and .local-backups must not be tracked'
+	if git -C "$repo_dir" ls-files local.conf local-rules.md .local-backups | grep . >/dev/null 2>&1; then
+		fail 'local.conf, local-rules.md, and .local-backups must not be tracked'
 	fi
 fi
 
@@ -73,6 +80,10 @@ grep -F 'D:\AsterACME' "$tmp/entry.md" >/dev/null || fail 'rendered entry lacks 
 if grep -F '{{' "$tmp/entry.md" >/dev/null 2>&1; then
 	fail 'rendered entry contains an unresolved placeholder'
 fi
+
+printf '# local test\n\n- local-rule-sentinel\n' >"$tmp/local-rules.md"
+LYER_LOCAL_RULES_FILE="$tmp/local-rules.md" ASTER_ACME_ROOT='D:\AsterACME' sh "$repo_dir/scripts/render-entry.sh" >"$tmp/entry-local.md"
+grep -F 'local-rule-sentinel' "$tmp/entry-local.md" >/dev/null || fail 'local-rules.md was not appended to rendered entry'
 
 sh "$repo_dir/tests/install-smoke.sh"
 printf 'Lyer（07） repository validation passed.\n'

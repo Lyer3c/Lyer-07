@@ -11,6 +11,7 @@ Codex 实际读取的是 `~/.codex/AGENTS.md`；该文件由本仓库生成，�
 - 内嵌的 `bootstrap.md` 与 `collaboration-preferences.md`；
 - 当前机器配置后的 `project-rules/aster-acme.md`；
 - 指向本仓库 `identity.md`、`engineering-contract.md`、`engineering-workflow.md` 的读取顺序。
+- 如果本机存在被 Git 忽略的 `local-rules.md`，其内容会追加到全局入口末尾。
 
 开始实质工作前，仍按原顺序读取完整规则：
 
@@ -26,7 +27,7 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | --- | --- |
 | `bootstrap.md` | 每次对话自动加载的简短身份与执行摘要 |
 | `identity.md` | 完整身份、关系、交流风格与判断原则 |
-| `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md`、计划拟定与全局工作流维护 |
+| `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 |
 | `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量 |
 | `engineering-workflow.md` | 从接收任务到交付和自迭代的默认流程 |
 | `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 |
@@ -37,6 +38,7 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | `tests/install-smoke.sh` | 在临时 HOME 中测试安装、备份、拒绝静默覆盖与漂移检测 |
 | `experience/` | 跨项目经验候选与晋升规则 |
 | `local.conf.example` | 本机项目根目录配置示例；复制为 `local.conf` 后使用 |
+| `local-rules.md` | 可选的本机私有规则文件；被 Git 忽略，存在时追加到全局入口 |
 
 ## 安装
 
@@ -69,7 +71,7 @@ sh scripts/install.sh --replace
 
 1. 编辑仓库中的 canonical 文件，不直接修改 `~/.codex/AGENTS.md`。
 2. 运行 `sh scripts/validate.sh` 和 `git diff --check`。
-3. 按提交与推送规则 commit 并 push 到公开仓库。
+3. 按自己的仓库与提交规则 commit 并 push。
 
 ## 恢复与回滚
 
@@ -89,4 +91,4 @@ git diff --check
 
 ## 仓库属性
 
-本仓库是公开仓库。不要提交密钥、凭据、机器专属路径或私人配置；本机路径只放进被忽略的 `local.conf`。
+本仓库是公开仓库。不要提交密钥、凭据、机器专属路径或私人配置；本机路径或私有规则只放进被忽略的 `local.conf` 与 `local-rules.md`。

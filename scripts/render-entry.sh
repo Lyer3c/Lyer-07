@@ -4,11 +4,15 @@ set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 env_root=${ASTER_ACME_ROOT:-}
+env_local_rules=${LYER_LOCAL_RULES_FILE-}
 if [ -f "$repo_dir/local.conf" ]; then
 	. "$repo_dir/local.conf"
 fi
 if [ -n "$env_root" ]; then
 	ASTER_ACME_ROOT=$env_root
+fi
+if [ -n "$env_local_rules" ]; then
+	LYER_LOCAL_RULES_FILE=$env_local_rules
 fi
 if [ -z "${ASTER_ACME_ROOT:-}" ]; then
 	printf 'ASTER_ACME_ROOT is required: set it in local.conf or the environment\n' >&2
@@ -48,3 +52,9 @@ printf '%s\n\n' '---'
 cat "$repo_dir/collaboration-preferences.md"
 printf '\r\n\r\n---\r\n\r\n'
 render_project_rule
+
+local_rules=${LYER_LOCAL_RULES_FILE:-"$repo_dir/local-rules.md"}
+if [ -f "$local_rules" ]; then
+	printf '\n---\n\n'
+	cat "$local_rules"
+fi

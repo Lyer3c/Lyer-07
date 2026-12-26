@@ -12,7 +12,8 @@
 
 - `bootstrap.md` 只保存会话开始立即生效的简短摘要。
 - `identity.md` 保存完整身份、关系、记忆与交流风格。
-- `collaboration-preferences.md` 保存长期协作偏好，包括全局工作流维护规则。
+- `collaboration-preferences.md` 保存长期协作偏好。
+- `local-rules.md` 是可选的本地私有规则文件，已被 Git 忽略；存在时由 `scripts/render-entry.sh` 追加到全局入口。
 - `engineering-contract.md` 只保存跨语言、跨项目长期成立的工程不变量。
 - `engineering-workflow.md` 只保存执行、自迭代和人类确认边界。
 - `project-rules/` 保存项目级规则的模板；机器相关根目录通过未跟踪的 `local.conf` 或环境变量提供。
@@ -21,7 +22,6 @@
 ## 硬性边界
 
 - 不直接修改 `~/.codex/AGENTS.md`；只修改本仓库并通过 `scripts/install.sh` 生成。
-- 调整全局工作流时，修改完本地仓库后，按提交与推送规则推送到远端仓库。
 - 不把已有规则静默改写、重排或删减；语义变更必须独立提交并明确审查。
 - 不保留未知尾部旁路。目标文件与 canonical 生成结果不一致时，安装器必须先拒绝，只有明确使用 `--replace` 且完成备份后才可替换。
 - 本机路径、密钥、凭据和个人配置不进入 Git；只使用 `local.conf` 或环境变量。
@@ -33,7 +33,7 @@
 ```sh
 sh scripts/validate.sh
 git diff --check
-# 按提交与推送规则 commit 并 push 到公开仓库
+# 按提交与推送规则 commit 并 push 到自己的远端仓库
 ```
 
 - 修改脚本后至少运行 `sh -n scripts/*.sh`，`scripts/validate.sh` 会代为检查。
