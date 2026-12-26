@@ -21,7 +21,7 @@
 ## 硬性边界
 
 - 不直接修改 `~/.codex/AGENTS.md`；只修改本仓库并通过 `scripts/install.sh` 生成。
-- 调整全局工作流时固定顺序：修改本仓库 -> `validate.sh` / `git diff --check` -> commit 并 push 到公开仓库 -> `install.sh --replace` 写入全局入口 -> `install.sh --check`。push 成功前不得把未发布改动写入全局入口。
+- 调整全局工作流时，修改完本地仓库后，按提交与推送规则推送到远端仓库。
 - 不把已有规则静默改写、重排或删减；语义变更必须独立提交并明确审查。
 - 不保留未知尾部旁路。目标文件与 canonical 生成结果不一致时，安装器必须先拒绝，只有明确使用 `--replace` 且完成备份后才可替换。
 - 本机路径、密钥、凭据和个人配置不进入 Git；只使用 `local.conf` 或环境变量。
@@ -33,11 +33,9 @@
 ```sh
 sh scripts/validate.sh
 git diff --check
-# 按提交与推送规则 commit 并 push 到公开仓库后：
-sh scripts/install.sh --replace
-sh scripts/install.sh --check
+# 按提交与推送规则 commit 并 push 到公开仓库
 ```
 
 - 修改脚本后至少运行 `sh -n scripts/*.sh`，`scripts/validate.sh` 会代为检查。
-- 修改 canonical 文件后先运行 `scripts/validate.sh`，再按“先推送、后写入全局”的顺序更新全局入口。
+- 修改 canonical 文件后先运行 `scripts/validate.sh`，再按提交与推送规则发布。
 - 不创建只做改名或转发的重复配置文件。

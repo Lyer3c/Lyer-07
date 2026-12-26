@@ -70,12 +70,6 @@ sh scripts/install.sh --replace
 1. 编辑仓库中的 canonical 文件，不直接修改 `~/.codex/AGENTS.md`。
 2. 运行 `sh scripts/validate.sh` 和 `git diff --check`。
 3. 按提交与推送规则 commit 并 push 到公开仓库。
-4. 推送成功后，运行 `sh scripts/install.sh --replace` 写入本机全局入口。
-5. 运行 `sh scripts/install.sh --check`。
-
-顺序是先推送、再写入全局；在 push 成功前不得把未发布的改动写入 `~/.codex/AGENTS.md`。
-
-如果只改了 `identity.md`、`engineering-contract.md` 或 `engineering-workflow.md`，全局入口中的路径不变；安装器仍会生成并校验入口内容。如果改了 `bootstrap.md`、`collaboration-preferences.md` 或项目规则模板，则必须重新安装，否则 `--check` 会失败。
 
 ## 恢复与回滚
 
