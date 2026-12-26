@@ -57,8 +57,13 @@ HOME="$home" LYER_BACKUP_ROOT="$backup_root" ASTER_ACME_ROOT='D:\AsterACME' \
 cmp -s "$codex_target" "$expected" || fail '--replace did not repair drift'
 
 rm -f "$codex_target"
+if HOME="$home" LYER_BACKUP_ROOT="$backup_root" ASTER_ACME_ROOT='D:\AsterACME' \
+	sh "$repo_dir/scripts/install.sh" >/dev/null 2>&1; then
+	fail 'first-time install should require --approve'
+fi
+
 HOME="$home" LYER_BACKUP_ROOT="$backup_root" ASTER_ACME_ROOT='D:\AsterACME' \
-	sh "$repo_dir/scripts/install.sh" >/dev/null
-cmp -s "$codex_target" "$expected" || fail 'fresh install failed'
+	sh "$repo_dir/scripts/install.sh" --approve >/dev/null
+cmp -s "$codex_target" "$expected" || fail 'first-time install with --approve failed'
 
 printf 'install smoke test passed.\n'
