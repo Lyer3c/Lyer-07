@@ -1,0 +1,5 @@
+* -text whitespace=cr-at-eol
+*.sh text eol=lf
+*.yml text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

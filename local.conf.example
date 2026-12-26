@@ -1,0 +1,3 @@
+# Copy this file to local.conf (ignored by Git) and edit the value for this machine.
+# Keep the value single-quoted so Windows backslashes remain literal in POSIX shells.
+ASTER_ACME_ROOT='C:\path\to\AsterACME'
