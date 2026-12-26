@@ -56,8 +56,8 @@ for rule_file in bootstrap.md identity.md collaboration-preferences.md engineeri
 	fi
 done
 
-if grep -F '调整全局工作流时' README.md AGENTS.md collaboration-preferences.md >/dev/null 2>&1; then
-	fail 'local-only global workflow rule leaked into public tracked files'
+if grep -F '全局工作流维护' README.md AGENTS.md collaboration-preferences.md >/dev/null 2>&1; then
+	fail 'local-only global workflow section leaked into public tracked files'
 fi
 
 if git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
