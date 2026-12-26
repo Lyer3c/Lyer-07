@@ -29,10 +29,10 @@ for source in identity.md engineering-contract.md engineering-workflow.md; do
 done
 
 for heading in '## 状态' '## 适用范围' '## 观察到的问题' '## 证据' '## 根因' '## 建议改进' '## 目标事实源' '## 验证方式'; do
-	grep -Fx "$heading" experience/template.md >/dev/null || fail "experience template is missing: $heading"
+	tr -d '\r' < experience/template.md | grep -Fx "$heading" >/dev/null || fail "experience template is missing: $heading"
 	for candidate in experience/candidates/*.md; do
 		[ -f "$candidate" ] || continue
-		grep -Fx "$heading" "$candidate" >/dev/null || fail "$candidate is missing: $heading"
+		tr -d '\r' < "$candidate" | grep -Fx "$heading" >/dev/null || fail "$candidate is missing: $heading"
 	done
 done
 
