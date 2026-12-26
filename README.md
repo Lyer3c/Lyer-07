@@ -31,10 +31,10 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | `engineering-workflow.md` | 从接收任务到交付和自迭代的默认流程 |
 | `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 |
 | `scripts/render-entry.sh` | 从 canonical 文件生成完整全局入口 |
-| `scripts/install.sh` | 备份旧文件并安装生成结果；首次安装需 `--approve`；`--replace` 替换旧入口；`--check` 检查是否漂移 |
+| `scripts/install.sh` | 备份旧文件并安装生成结果；`--replace` 替换旧入口；`--check` 检查是否漂移 |
 | `scripts/validate.sh` | 仓库结构、规则完整性、安装行为与防漂移校验 |
 | `scripts/sync.sh` | 检查或 fast-forward 同步当前机器配置 |
-| `tests/install-smoke.sh` | 在临时 HOME 中测试首次安装授权、安装、备份、拒绝静默覆盖与漂移检测 |
+| `tests/install-smoke.sh` | 在临时 HOME 中测试安装、备份、拒绝静默覆盖与漂移检测 |
 | `experience/` | 跨项目经验候选与晋升规则 |
 | `local.conf.example` | 本机项目根目录配置示例；复制为 `local.conf` 后使用 |
 
@@ -45,17 +45,14 @@ git clone <repository-url> ~/.config/Lyer-agent-config
 cd ~/.config/Lyer-agent-config
 cp local.conf.example local.conf
 # 编辑 local.conf，设置本机 ASTER_ACME_ROOT
-# 仅在本机首次写入全局入口、且已取得 Master 明确授权后执行：
-sh scripts/install.sh --approve
+sh scripts/install.sh
 sh scripts/install.sh --check
 ```
-
-因为仓库是公开的，新设备首次运行并写入 `~/.codex/AGENTS.md` 前必须取得 Master 的明确授权。目标入口不存在时，安装器会拒绝写入，必须显式使用 `--approve`；不要绕过这层保护。
 
 `local.conf` 已被 Git 忽略，不会随公开仓库发布。也可以不创建 `local.conf`，改用环境变量：
 
 ```sh
-ASTER_ACME_ROOT='C:\path\to\AsterACME' sh scripts/install.sh --approve
+ASTER_ACME_ROOT='C:\path\to\AsterACME' sh scripts/install.sh
 ```
 
 环境变量优先于 `local.conf`。缺少 `ASTER_ACME_ROOT` 时渲染会直接失败，不会静默丢掉项目规则。
@@ -84,7 +81,6 @@ sh scripts/install.sh --replace
 
 - 最近一次安装前的全局入口在本仓库 `.local-backups/<timestamp>/.codex/AGENTS.md`。
 - 手工恢复时将该备份复制回 `~/.codex/AGENTS.md` 即可。
-- 新设备首次安装不能静默创建全局入口，必须先取得 Master 授权并使用 `--approve`。
 - 迁移完成前，旧环境副本和其中的备份保持原样，作为回退来源。
 
 ## 校验
@@ -95,7 +91,7 @@ sh scripts/install.sh --check
 git diff --check
 ```
 
-`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析，以及临时 HOME 下的首次安装授权、`--approve`、备份/漂移检测。
+`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析，以及临时 HOME 下的安装、备份与漂移检测。
 
 ## 仓库属性
 

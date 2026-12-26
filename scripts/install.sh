@@ -4,17 +4,15 @@ set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 check=0
 replace=0
-approve=0
 
 usage() {
-	printf 'usage: %s [--check] [--replace] [--approve]\n' "$0"
+	printf 'usage: %s [--check] [--replace]\n' "$0"
 }
 
 for arg in "$@"; do
 	case "$arg" in
 		--check) check=1 ;;
 		--replace) replace=1 ;;
-		--approve) approve=1 ;;
 		-h | --help)
 			usage
 			exit 0
@@ -27,10 +25,6 @@ for arg in "$@"; do
 done
 
 if [ "$check" -eq 1 ] && [ "$replace" -eq 1 ]; then
-	usage >&2
-	exit 2
-fi
-if [ "$check" -eq 1 ] && [ "$approve" -eq 1 ]; then
 	usage >&2
 	exit 2
 fi
@@ -64,12 +58,6 @@ fi
 if [ -f "$codex_target" ] && cmp -s "$codex_tmp" "$codex_target"; then
 	printf 'Codex entry is already current: %s\n' "$codex_target"
 	exit 0
-fi
-
-if [ ! -f "$codex_target" ] && [ "$approve" -ne 1 ]; then
-	printf 'first-time install writes the global entry and requires explicit approval: %s\n' "$codex_target" >&2
-	printf 'after Master authorization, rerun with install.sh --approve\n' >&2
-	exit 1
 fi
 
 if [ -f "$codex_target" ] && [ "$replace" -ne 1 ]; then

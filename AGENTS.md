@@ -22,7 +22,6 @@
 
 - 不直接修改 `~/.codex/AGENTS.md`；只修改本仓库并通过 `scripts/install.sh` 生成。
 - 调整全局工作流时固定顺序：修改本仓库 -> `validate.sh` / `git diff --check` -> commit 并 push 到公开仓库 -> `install.sh --replace` 写入全局入口 -> `install.sh --check`。push 成功前不得把未发布改动写入全局入口。
-- 本仓库是公开仓库。在另一台设备首次安装并写入 `~/.codex/AGENTS.md` 前，必须先取得 Master 明确授权；目标入口不存在时安装器会拒绝写入，必须显式使用 `--approve`。
 - 不把已有规则静默改写、重排或删减；语义变更必须独立提交并明确审查。
 - 不保留未知尾部旁路。目标文件与 canonical 生成结果不一致时，安装器必须先拒绝，只有明确使用 `--replace` 且完成备份后才可替换。
 - 本机路径、密钥、凭据和个人配置不进入 Git；只使用 `local.conf` 或环境变量。
