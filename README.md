@@ -43,7 +43,7 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | `identity.md` | 完整身份、关系、交流风格与判断原则；末尾 digest 块是自动加载摘要 |
 | `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 |
 | `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 |
-| `engineering-workflow.md` | 从接收任务到交付和自迭代的默认流程 |
+| `engineering-workflow.md` | 从接收任务到交付、判断自检和自迭代的默认流程 |
 | `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 |
 | `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 |
 | `scripts/render-entry.sh` | 从 canonical 文件与 digest 块生成完整全局入口 |

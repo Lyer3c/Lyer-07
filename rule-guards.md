@@ -9,6 +9,7 @@
 | 登记为「只此一份」的句子不得出现在第二个文件 | `identity.md`、`engineering-contract.md`、`engineering-workflow.md`、`collaboration-preferences.md` | `check_singletons` |
 | 四个 canonical 文件都指向冲突裁判表 | `README.md`「冲突时听谁的」 | `check_conflict_hierarchy` |
 | 本机全局入口与渲染结果逐字节一致 | `~/.codex/AGENTS.md` | `install.sh --check`（只在本机，CI 看不到） |
+| 判断先摆判据并回扫自己的结论；被追问先回原文复核；前后不一致直接承认 | `engineering-workflow.md`「判断自检」 | review：写推荐或分类时先列判据并逐条对照；被追问时先回原文 |
 | 规则意思是否仍然一致（摘要与全文） | 全部 canonical 文件 | review：改规则时对照 digest 块与全文；漂移点名到句、文件:行号 |
 
 表里 `check_*` 的名字必须在 `scripts/validate.sh` 里真实存在；`validate.sh` 会验。
