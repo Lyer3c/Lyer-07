@@ -46,7 +46,7 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | `identity.md` | 完整身份、关系、交流风格与判断原则；末尾 digest 块是自动加载摘要 | 所有会话；实质工作前按读取顺序读全文，digest 块随入口自动加载 |
 | `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 | 所有会话；随全局入口整份自动加载 |
 | `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 | 所有会话；实质工作前按读取顺序读全文，digest 块随入口自动加载 |
-| `engineering-workflow.md` | 从接收任务到交付、判断自检和自迭代的默认流程 | 所有会话；实质工作前按读取顺序读全文 |
+| `engineering-workflow.md` | 从接收任务到交付、判断自检、出错原因总结和自迭代的默认流程 | 所有会话；实质工作前按读取顺序读全文 |
 | `modes/` | 按需读取的任务模式：`end` 收尾、HANDOFF 接手；`modes/README.md` 是索引，正文在 `modes/end.md`、`modes/handoff.md` | 按需：Master 单独发 `end` 或 HANDOFF 接手句时，经触发行去读对应文件 |
 | `incidents.md` | 已变成规则的事故脚注：一条一行、带关键词 slug，由规则句尾的 `[事故: slug]` 引用 | 改规则、删规则或对某条规则有疑问时，按 slug 查 |
 | `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 | 改规则、加守卫时 |
@@ -64,8 +64,8 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 ## 安装
 
 ```sh
-git clone <repository-url> ~/.config/Lyer-agent-config
-cd ~/.config/Lyer-agent-config
+git clone <repository-url> ~/.config/Lyer-07
+cd ~/.config/Lyer-07
 cp local.conf.example local.conf
 # 编辑 local.conf，设置本机 ASTER_ACME_ROOT
 sh scripts/install.sh

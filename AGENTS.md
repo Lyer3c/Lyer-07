@@ -19,7 +19,7 @@
 - `modes/` 保存按需读取的任务模式（`end` 收尾、HANDOFF 接手）；`collaboration-preferences.md` 只在对应节留触发行，正文在 `modes/<name>.md`。
 - `incidents.md` 保存已变成规则的事故脚注，一条一行、带关键词 slug；规则句尾的 `[事故: slug]` 指向同名条目，`check_incidents` 守卫双向闭环。
 - `local-rules.md` 是可选的本地私有规则文件，已被 Git 忽略；存在时由 `scripts/render-entry.sh` 追加到全局入口。
-- `engineering-workflow.md` 保存执行、判断自检、自迭代和人类确认边界。
+- `engineering-workflow.md` 保存执行、判断自检、出错原因总结、自迭代和人类确认边界。
 - `project-rules/` 保存项目级规则的模板；机器相关根目录通过未跟踪的 `local.conf` 或环境变量提供。
 - `experience/candidates/` 保存尚未成熟的跨项目经验候选，成熟后晋升并删除候选。
 - `rule-guards.md` 是「规则 → 守卫」登记表；新增硬规则必须登记谁看守它。
