@@ -59,4 +59,8 @@ ASTER_ACME_ROOT='D:\AsterACME' sh "$tmp/digest-edit/scripts/render-entry.sh" >"$
 grep -F 'digest-smoke-sentinel' "$tmp/digest-edit-entry.md" >/dev/null || fail 'a digest block edit did not flow into the rendered entry'
 expect_pass "$tmp/digest-edit" 'an edited digest block should still pass the guards'
 
+make_copy "$tmp/missing-mode"
+rm "$tmp/missing-mode/modes/end.md"
+expect_fail "$tmp/missing-mode" 'a missing mode file must fail validation'
+
 printf 'validate guards smoke test passed.\n'

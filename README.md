@@ -13,6 +13,7 @@ Codex 实际读取的是 `~/.codex/AGENTS.md`；该文件由本仓库生成，�
 | 身份、关系、交流风格 | `identity.md` | 引用或摘录；摘要块与正文冲突时以正文为准 |
 | 工程底线 | `engineering-contract.md` | 加严，不能放宽 |
 | 协作流程偏好（问答、缺陷审查、提交推送、`HANDOFF.md`、计划） | `collaboration-preferences.md` | 引用 |
+| 任务模式（`end` 收尾、HANDOFF 接手） | `modes/README.md`（索引）和 `modes/<name>.md` | 引用 |
 | 执行步骤 | `engineering-workflow.md` | 引用 |
 | 单个项目 | `project-rules/<project>.md` | 只补，不覆盖全局规则 |
 | 每次会话自动加载的摘要 | `identity.md`、`engineering-contract.md` 的 digest 块（生成源） | 不算裁决；与全文冲突时以全文为准 |
@@ -36,25 +37,28 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 
 `identity.md` 与 `engineering-contract.md` 末尾各有 `<!-- digest:start -->` / `<!-- digest:end -->` 块，两块拼成会话开始即生效的摘要；`collaboration-preferences.md` 继续由全局入口自动加载；AsterACME 规则仍会写入全局入口，保持迁移前的生效范围。
 
+`collaboration-preferences.md` 的 `end` 与 HANDOFF 两节只留触发行，正文按需读取 `modes/end.md`、`modes/handoff.md`，索引见 `modes/README.md`。
+
 ## 文件职责
 
-| 文件 | 职责 |
-| --- | --- |
-| `identity.md` | 完整身份、关系、交流风格与判断原则；末尾 digest 块是自动加载摘要 |
-| `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 |
-| `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 |
-| `engineering-workflow.md` | 从接收任务到交付、判断自检和自迭代的默认流程 |
-| `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 |
-| `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 |
-| `scripts/render-entry.sh` | 从 canonical 文件与 digest 块生成完整全局入口 |
-| `scripts/install.sh` | 备份旧文件并安装生成结果；`--replace` 替换旧入口；`--check` 检查是否漂移 |
-| `scripts/validate.sh` | 仓库结构、规则完整性、安装行为与防漂移校验 |
-| `scripts/sync.sh` | 检查或快进（fast-forward）同步当前机器配置 |
-| `tests/install-smoke.sh` | 在临时 HOME 中测试安装、备份、拒绝静默覆盖与漂移检测 |
-| `tests/validate-guards-smoke.sh` | 在临时副本里制造漂移，证明守卫真的会失败 |
-| `experience/` | 跨项目经验候选与晋升规则 |
-| `local.conf.example` | 本机项目根目录配置示例；复制为 `local.conf` 后使用 |
-| `local-rules.md` | 可选的本机私有规则文件；被 Git 忽略，存在时追加到全局入口 |
+| 文件 | 职责 | 谁读、何时读 |
+| --- | --- | --- |
+| `identity.md` | 完整身份、关系、交流风格与判断原则；末尾 digest 块是自动加载摘要 | 所有会话；实质工作前按读取顺序读全文，digest 块随入口自动加载 |
+| `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 | 所有会话；随全局入口整份自动加载 |
+| `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 | 所有会话；实质工作前按读取顺序读全文，digest 块随入口自动加载 |
+| `engineering-workflow.md` | 从接收任务到交付、判断自检和自迭代的默认流程 | 所有会话；实质工作前按读取顺序读全文 |
+| `modes/` | 按需读取的任务模式：`end` 收尾、HANDOFF 接手；`modes/README.md` 是索引，正文在 `modes/end.md`、`modes/handoff.md` | 按需：Master 单独发 `end` 或 HANDOFF 接手句时，经触发行去读对应文件 |
+| `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 | 改规则、加守卫时 |
+| `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 | 安装时渲染；在 AsterACME 工作区时生效 |
+| `scripts/render-entry.sh` | 从 canonical 文件与 digest 块生成完整全局入口 | 安装、校验时由机器执行 |
+| `scripts/install.sh` | 备份旧文件并安装生成结果；`--replace` 替换旧入口；`--check` 检查是否漂移 | 安装、改完规则后 |
+| `scripts/validate.sh` | 仓库结构、规则完整性、安装行为与防漂移校验 | 改规则或提交前 |
+| `scripts/sync.sh` | 检查或快进（fast-forward）同步当前机器配置 | 换机器、同步时 |
+| `tests/install-smoke.sh` | 在临时 HOME 中测试安装、备份、拒绝静默覆盖与漂移检测 | validate 运行时 |
+| `tests/validate-guards-smoke.sh` | 在临时副本里制造漂移，证明守卫真的会失败 | validate 运行时 |
+| `experience/` | 跨项目经验候选与晋升规则 | 自迭代沉淀经验时 |
+| `local.conf.example` | 本机项目根目录配置示例；复制为 `local.conf` 后使用 | 首次安装前 |
+| `local-rules.md` | 可选的本机私有规则文件；被 Git 忽略，存在时追加到全局入口 | 本机安装、渲染时 |
 
 ## 安装
 
@@ -104,7 +108,7 @@ sh scripts/install.sh --check
 git diff --check
 ```
 
-`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析；规则守卫会检查 digest 块、「§标题」引用、只此一份的句子、冲突裁判指向和规则 → 守卫表；最后在临时 HOME 下跑安装、备份与漂移检测，并跑 `tests/validate-guards-smoke.sh` 的负向测试。
+`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析；规则守卫会检查 digest 块、「§标题」引用、只此一份的句子、冲突裁判指向、模式文件索引（`check_modes`）和规则 → 守卫表；最后在临时 HOME 下跑安装、备份与漂移检测，并跑 `tests/validate-guards-smoke.sh` 的负向测试。
 
 ## 仓库属性
 

@@ -16,6 +16,7 @@
 - `identity.md` 保存完整身份、关系、记忆与交流风格；它末尾的 digest 块是每次会话自动加载的摘要。
 - `engineering-contract.md` 保存跨语言、跨项目长期成立的工程不变量；它末尾的 digest 块同样是自动加载摘要。
 - `collaboration-preferences.md` 保存长期协作偏好，整份自动加载。
+- `modes/` 保存按需读取的任务模式（`end` 收尾、HANDOFF 接手）；`collaboration-preferences.md` 只在对应节留触发行，正文在 `modes/<name>.md`。
 - `local-rules.md` 是可选的本地私有规则文件，已被 Git 忽略；存在时由 `scripts/render-entry.sh` 追加到全局入口。
 - `engineering-workflow.md` 保存执行、判断自检、自迭代和人类确认边界。
 - `project-rules/` 保存项目级规则的模板；机器相关根目录通过未跟踪的 `local.conf` 或环境变量提供。
