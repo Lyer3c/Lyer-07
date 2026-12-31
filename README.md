@@ -48,6 +48,7 @@ identity.md -> engineering-contract.md -> engineering-workflow.md
 | `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 | 所有会话；实质工作前按读取顺序读全文，digest 块随入口自动加载 |
 | `engineering-workflow.md` | 从接收任务到交付、判断自检和自迭代的默认流程 | 所有会话；实质工作前按读取顺序读全文 |
 | `modes/` | 按需读取的任务模式：`end` 收尾、HANDOFF 接手；`modes/README.md` 是索引，正文在 `modes/end.md`、`modes/handoff.md` | 按需：Master 单独发 `end` 或 HANDOFF 接手句时，经触发行去读对应文件 |
+| `incidents.md` | 已变成规则的事故脚注：一条一行、带关键词 slug，由规则句尾的 `[事故: slug]` 引用 | 改规则、删规则或对某条规则有疑问时，按 slug 查 |
 | `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 | 改规则、加守卫时 |
 | `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 | 安装时渲染；在 AsterACME 工作区时生效 |
 | `scripts/render-entry.sh` | 从 canonical 文件与 digest 块生成完整全局入口 | 安装、校验时由机器执行 |
@@ -90,7 +91,7 @@ sh scripts/install.sh --replace
 ## 修改规则
 
 1. 编辑仓库中的 canonical 文件，不直接修改 `~/.codex/AGENTS.md`。
-2. 改规则时按 `AGENTS.md`「改规则时必查」对照：digest 块、引用它的地方、`rule-guards.md` 是否跟着改。
+2. 改规则时按 `AGENTS.md`「改规则时必查」对照：digest 块、引用它的地方、`incidents.md` 的事故脚注、`rule-guards.md` 是否跟着改。
 3. 运行 `sh scripts/validate.sh` 和 `git diff --check`。
 4. 按自己的仓库与提交规则 commit 并 push。
 
@@ -108,7 +109,7 @@ sh scripts/install.sh --check
 git diff --check
 ```
 
-`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析；规则守卫会检查 digest 块、「§标题」引用、只此一份的句子、冲突裁判指向、模式文件索引（`check_modes`）和规则 → 守卫表；最后在临时 HOME 下跑安装、备份与漂移检测，并跑 `tests/validate-guards-smoke.sh` 的负向测试。
+`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析；规则守卫会检查 digest 块、「§标题」引用、只此一份的句子、冲突裁判指向、模式文件索引（`check_modes`）、事故脚注与规则引用的双向闭环（`check_incidents`）和规则 → 守卫表；最后在临时 HOME 下跑安装、备份与漂移检测，并跑 `tests/validate-guards-smoke.sh` 的负向测试。
 
 ## 仓库属性
 

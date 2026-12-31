@@ -63,4 +63,25 @@ make_copy "$tmp/missing-mode"
 rm "$tmp/missing-mode/modes/end.md"
 expect_fail "$tmp/missing-mode" 'a missing mode file must fail validation'
 
+make_copy "$tmp/no-incidents"
+rm "$tmp/no-incidents/incidents.md"
+expect_fail "$tmp/no-incidents" 'a missing incidents.md must fail validation'
+
+make_copy "$tmp/dangling-incident"
+printf '\n悬空引用 [事故: no-such-incident]\n' >>"$tmp/dangling-incident/engineering-workflow.md"
+expect_fail "$tmp/dangling-incident" 'a citation to an undefined incident must fail validation'
+
+make_copy "$tmp/orphan-incident"
+printf '\n- **orphan-slug**: 没有任何规则引用的事故条目。\n' >>"$tmp/orphan-incident/incidents.md"
+expect_fail "$tmp/orphan-incident" 'an incident entry without a citing rule must fail validation'
+
+make_copy "$tmp/duplicate-incident"
+printf '\n- **plan-as-approval**: 重复的 slug。\n' >>"$tmp/duplicate-incident/incidents.md"
+expect_fail "$tmp/duplicate-incident" 'a duplicate incident slug must fail validation'
+
+make_copy "$tmp/new-incident"
+printf '\n- **smoke-incident**: 冒烟用事故条目。\n' >>"$tmp/new-incident/incidents.md"
+printf '\n- 冒烟引用 [事故: smoke-incident]\n' >>"$tmp/new-incident/engineering-workflow.md"
+expect_pass "$tmp/new-incident" 'an incident defined and cited by a rule must pass the guards'
+
 printf 'validate guards smoke test passed.\n'

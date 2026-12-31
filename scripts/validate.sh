@@ -19,7 +19,7 @@ fail() {
 	exit 1
 }
 
-required_files='README.md AGENTS.md identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md rule-guards.md modes/README.md modes/end.md modes/handoff.md project-rules/aster-acme.md scripts/render-entry.sh scripts/install.sh scripts/sync.sh scripts/validate.sh tests/install-smoke.sh tests/validate-guards-smoke.sh experience/README.md experience/template.md experience/candidates/.gitkeep .gitignore .gitattributes .github/workflows/validate.yml'
+required_files='README.md AGENTS.md identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md rule-guards.md incidents.md modes/README.md modes/end.md modes/handoff.md project-rules/aster-acme.md scripts/render-entry.sh scripts/install.sh scripts/sync.sh scripts/validate.sh tests/install-smoke.sh tests/validate-guards-smoke.sh experience/README.md experience/template.md experience/candidates/.gitkeep .gitignore .gitattributes .github/workflows/validate.yml'
 for file in $required_files; do
 	[ -s "$file" ] || fail "missing or empty file: $file"
 done
@@ -60,7 +60,7 @@ if grep -F 'D:\AsterACME' project-rules/aster-acme.md >/dev/null 2>&1; then
 	fail 'project rule template must not contain the machine-specific D:\AsterACME path'
 fi
 
-for rule_file in identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md modes/README.md modes/end.md modes/handoff.md project-rules/aster-acme.md; do
+for rule_file in identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md incidents.md modes/README.md modes/end.md modes/handoff.md project-rules/aster-acme.md; do
 	if grep -F '/c/Users/' "$rule_file" >/dev/null 2>&1 || grep -F 'C:\Users\' "$rule_file" >/dev/null 2>&1; then
 		fail "canonical rule contains a machine-specific user path: $rule_file"
 	fi
@@ -93,7 +93,7 @@ digest_block() {
 }
 
 check_conflict_hierarchy() {
-	for file in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md modes/README.md modes/end.md modes/handoff.md; do
+	for file in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md modes/README.md modes/end.md modes/handoff.md incidents.md; do
 		grep -F '`README.md`「冲突时听谁的」' "$file" >/dev/null || fail "$file must point to the conflict hierarchy table in README.md"
 	done
 	grep -E '^## 冲突时听谁的$' README.md >/dev/null || fail 'README.md is missing the conflict hierarchy heading'
@@ -119,7 +119,7 @@ check_singletons() {
 	while IFS='|' read -r owner phrase; do
 		[ -n "$owner" ] || continue
 		hits=
-		for f in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md modes/README.md modes/end.md modes/handoff.md; do
+		for f in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md modes/README.md modes/end.md modes/handoff.md incidents.md; do
 			if grep -F -- "$phrase" "$f" >/dev/null 2>&1; then
 				hits="$hits $f"
 			fi
@@ -144,7 +144,7 @@ SINGLETONS
 }
 
 check_references() {
-	grep -ohE '`[A-Za-z0-9_./-]+\.md`[^`]*「[^」]+」' identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md rule-guards.md modes/README.md modes/end.md modes/handoff.md README.md AGENTS.md >"$tmp/refs.raw" || true
+	grep -ohE '`[A-Za-z0-9_./-]+\.md`[^`]*「[^」]+」' identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md rule-guards.md modes/README.md modes/end.md modes/handoff.md README.md AGENTS.md incidents.md >"$tmp/refs.raw" || true
 	while IFS= read -r seg; do
 		[ -n "$seg" ] || continue
 		rest=${seg#\`}
@@ -173,10 +173,33 @@ check_modes() {
 	done
 }
 
+check_incidents() {
+	[ -s incidents.md ] || fail 'incidents.md is missing or empty'
+	LC_ALL=C grep -E '^- \*\*[a-z0-9-]+\*\*: .' incidents.md | sed -E 's/^- \*\*([a-z0-9-]+)\*\*: .*/\1/' | LC_ALL=C sort >"$tmp/incidents.defined"
+	[ -s "$tmp/incidents.defined" ] || fail 'incidents.md defines no "- **slug**: ..." entries'
+	if LC_ALL=C uniq -d "$tmp/incidents.defined" | grep . >/dev/null 2>&1; then
+		fail "incidents.md defines a duplicate slug: $(LC_ALL=C uniq -d "$tmp/incidents.defined" | tr '\n' ' ')"
+	fi
+	cat identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md modes/*.md project-rules/*.md >"$tmp/incident-sources.txt"
+	tag_count=$(LC_ALL=C grep -oF '[事故:' "$tmp/incident-sources.txt" | wc -l | tr -d ' ')
+	LC_ALL=C grep -oE '\[事故: [a-z0-9-]+\]' "$tmp/incident-sources.txt" | sed -E 's/^\[事故: //; s/\]$//' | LC_ALL=C sort >"$tmp/incidents.cited" || true
+	cited_count=$(LC_ALL=C wc -l <"$tmp/incidents.cited" | tr -d ' ')
+	if [ "$tag_count" != "$cited_count" ]; then
+		fail "malformed incident citation: every [事故: ...] must be written [事故: <slug>] with a lowercase slug"
+	fi
+	if [ -n "$(LC_ALL=C comm -23 "$tmp/incidents.cited" "$tmp/incidents.defined")" ]; then
+		fail "a rule cites an incident that incidents.md does not define: $(LC_ALL=C comm -23 "$tmp/incidents.cited" "$tmp/incidents.defined" | tr '\n' ' ')"
+	fi
+	if [ -n "$(LC_ALL=C comm -23 "$tmp/incidents.defined" "$tmp/incidents.cited")" ]; then
+		fail "an incident entry is not cited by any rule: $(LC_ALL=C comm -23 "$tmp/incidents.defined" "$tmp/incidents.cited" | tr '\n' ' ')"
+	fi
+}
+
 check_conflict_hierarchy
 check_singletons
 check_references
 check_modes
+check_incidents
 
 ASTER_ACME_ROOT='D:\AsterACME' sh "$repo_dir/scripts/render-entry.sh" >"$tmp/entry.md"
 check_digest_blocks

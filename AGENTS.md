@@ -17,6 +17,7 @@
 - `engineering-contract.md` 保存跨语言、跨项目长期成立的工程不变量；它末尾的 digest 块同样是自动加载摘要。
 - `collaboration-preferences.md` 保存长期协作偏好，整份自动加载。
 - `modes/` 保存按需读取的任务模式（`end` 收尾、HANDOFF 接手）；`collaboration-preferences.md` 只在对应节留触发行，正文在 `modes/<name>.md`。
+- `incidents.md` 保存已变成规则的事故脚注，一条一行、带关键词 slug；规则句尾的 `[事故: slug]` 指向同名条目，`check_incidents` 守卫双向闭环。
 - `local-rules.md` 是可选的本地私有规则文件，已被 Git 忽略；存在时由 `scripts/render-entry.sh` 追加到全局入口。
 - `engineering-workflow.md` 保存执行、判断自检、自迭代和人类确认边界。
 - `project-rules/` 保存项目级规则的模板；机器相关根目录通过未跟踪的 `local.conf` 或环境变量提供。
@@ -36,9 +37,10 @@
 
 ## 改规则时必查（规则漂移算缺陷）
 
-- 改了规则原文：`identity.md` / `engineering-contract.md` 的 digest 块、引用它的地方、`rule-guards.md` 的守卫登记，是否也要跟着改？
+- 改了规则原文：`identity.md` / `engineering-contract.md` 的 digest 块、引用它的地方、`incidents.md` 的事故脚注、`rule-guards.md` 的守卫登记，是否也要跟着改？
 - 有没有把「只此一份」的句子在第二个文件里又写一遍？回抄会让 `scripts/validate.sh` 失败。
 - 摘要与全文说法不一致、文档说法与实际做法不一致：点名到句、到 file:line，按缺陷算（借自 AsterCommunity/agent-guidelines 的 documentation drift / claim falsification）。
+- 加、改、删硬规则时：`incidents.md` 里引用它的那行事故脚注是否还成立？删了引用却留下孤儿条目、或引用指向不存在的 slug，`scripts/validate.sh` 都会失败。
 
 ## 修改和验证
 
