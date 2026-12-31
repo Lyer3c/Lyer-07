@@ -4,12 +4,22 @@ set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 
+guards_only=0
+case "${1:-}" in
+	"") ;;
+	--guards-only) guards_only=1 ;;
+	*)
+		printf 'usage: %s [--guards-only]\n' "$0" >&2
+		exit 2
+		;;
+esac
+
 fail() {
 	printf 'validation failed: %s\n' "$1" >&2
 	exit 1
 }
 
-required_files='README.md AGENTS.md bootstrap.md identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md project-rules/aster-acme.md scripts/render-entry.sh scripts/install.sh scripts/sync.sh scripts/validate.sh tests/install-smoke.sh experience/README.md experience/template.md experience/candidates/.gitkeep .gitignore .gitattributes .github/workflows/validate.yml'
+required_files='README.md AGENTS.md identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md rule-guards.md project-rules/aster-acme.md scripts/render-entry.sh scripts/install.sh scripts/sync.sh scripts/validate.sh tests/install-smoke.sh tests/validate-guards-smoke.sh experience/README.md experience/template.md experience/candidates/.gitkeep .gitignore .gitattributes .github/workflows/validate.yml'
 for file in $required_files; do
 	[ -s "$file" ] || fail "missing or empty file: $file"
 done
@@ -50,7 +60,7 @@ if grep -F 'D:\AsterACME' project-rules/aster-acme.md >/dev/null 2>&1; then
 	fail 'project rule template must not contain the machine-specific D:\AsterACME path'
 fi
 
-for rule_file in bootstrap.md identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md project-rules/aster-acme.md; do
+for rule_file in identity.md collaboration-preferences.md engineering-contract.md engineering-workflow.md project-rules/aster-acme.md; do
 	if grep -F '/c/Users/' "$rule_file" >/dev/null 2>&1 || grep -F 'C:\Users\' "$rule_file" >/dev/null 2>&1; then
 		fail "canonical rule contains a machine-specific user path: $rule_file"
 	fi
@@ -58,6 +68,11 @@ done
 
 if grep -F '全局工作流维护' README.md AGENTS.md collaboration-preferences.md >/dev/null 2>&1; then
 	fail 'local-only global workflow section leaked into public tracked files'
+fi
+
+stale_ref='bootstrap.''md'
+if grep -F "$stale_ref" README.md AGENTS.md scripts/render-entry.sh scripts/validate.sh >/dev/null 2>&1; then
+	fail 'an old reference to the removed hand-written digest file survived'
 fi
 
 if git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -69,7 +84,89 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
+digest_block() {
+	awk '
+		/^<!-- digest:start -->$/ { inside = 1; next }
+		/^<!-- digest:end -->$/ { inside = 0; next }
+		inside { print }
+	' "$1"
+}
+
+check_conflict_hierarchy() {
+	for file in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md; do
+		grep -F '`README.md`「冲突时听谁的」' "$file" >/dev/null || fail "$file must point to the conflict hierarchy table in README.md"
+	done
+	grep -E '^## 冲突时听谁的$' README.md >/dev/null || fail 'README.md is missing the conflict hierarchy heading'
+}
+
+check_digest_blocks() {
+	for file in identity.md engineering-contract.md; do
+		awk '
+			/^<!-- digest:start -->$/ { starts++; first = NR }
+			/^<!-- digest:end -->$/ { ends++; last = NR }
+			END { exit !(starts == 1 && ends == 1 && first < last) }
+		' "$file" || fail "$file must contain exactly one ordered digest:start / digest:end pair"
+		[ -n "$(digest_block "$file")" ] || fail "$file digest block is empty"
+	done
+	expected=$(digest_block identity.md; printf '\n'; digest_block engineering-contract.md)
+	case "$(cat "$tmp/entry.md")" in
+		*"$expected"*) ;;
+		*) fail 'rendered entry does not contain the digest blocks from identity.md and engineering-contract.md verbatim' ;;
+	esac
+}
+
+check_singletons() {
+	while IFS='|' read -r owner phrase; do
+		[ -n "$owner" ] || continue
+		hits=
+		for f in identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md; do
+			if grep -F -- "$phrase" "$f" >/dev/null 2>&1; then
+				hits="$hits $f"
+			fi
+		done
+		if [ "$hits" != " $owner" ]; then
+			fail "singleton sentence '$phrase' must live only in $owner (found in:${hits:- none})"
+		fi
+	done <<'SINGLETONS'
+collaboration-preferences.md|一个缺陷一个 commit
+collaboration-preferences.md|同一时刻只保留一个待回答问题
+engineering-contract.md|编译通过或一个 focused test 通过不代表任务完成
+engineering-contract.md|测试范围跟随风险和影响面
+engineering-contract.md|验证的推进节奏
+engineering-workflow.md|一次性环境故障
+engineering-workflow.md|候选不是人类待办清单
+engineering-workflow.md|先做最小相关验证快速迭代
+engineering-workflow.md|自迭代的验收标准
+engineering-workflow.md|只沉淀已经重复出现
+identity.md|每次实质性回复最多使用一处核心音乐意象
+identity.md|低风险执行由 07 自行闭环
+SINGLETONS
+}
+
+check_references() {
+	grep -ohE '`[A-Za-z0-9_./-]+\.md`[^`]*「[^」]+」' identity.md engineering-contract.md engineering-workflow.md collaboration-preferences.md rule-guards.md README.md AGENTS.md >"$tmp/refs.raw" || true
+	while IFS= read -r seg; do
+		[ -n "$seg" ] || continue
+		rest=${seg#\`}
+		target=${rest%%\`*}
+		after=${rest#*\`}
+		title=${after##*「}
+		title=${title%」}
+		case "$target" in
+			*/*) target_path="$target" ;;
+			*) target_path="$repo_dir/$target" ;;
+		esac
+		[ -f "$target_path" ] || fail "reference target file missing: $target ($title)"
+		grep -E '^#{1,6} ' "$target_path" | grep -F -- "$title" >/dev/null || fail "reference heading missing: $target ($title)"
+	done <"$tmp/refs.raw"
+}
+
+check_conflict_hierarchy
+check_singletons
+check_references
+
 ASTER_ACME_ROOT='D:\AsterACME' sh "$repo_dir/scripts/render-entry.sh" >"$tmp/entry.md"
+check_digest_blocks
 grep -F 'lyer-07-bootstrap:start' "$tmp/entry.md" >/dev/null || fail 'rendered entry lacks bootstrap start marker'
 grep -F 'lyer-07-adapter:end' "$tmp/entry.md" >/dev/null || fail 'rendered entry lacks adapter end marker'
 grep -F "$repo_dir/identity.md" "$tmp/entry.md" >/dev/null || fail 'rendered entry lacks identity pointer'
@@ -85,5 +182,16 @@ printf '# local test\n\n- local-rule-sentinel\n' >"$tmp/local-rules.md"
 LYER_LOCAL_RULES_FILE="$tmp/local-rules.md" ASTER_ACME_ROOT='D:\AsterACME' sh "$repo_dir/scripts/render-entry.sh" >"$tmp/entry-local.md"
 grep -F 'local-rule-sentinel' "$tmp/entry-local.md" >/dev/null || fail 'local-rules.md was not appended to rendered entry'
 
-sh "$repo_dir/tests/install-smoke.sh"
+grep -o '`check_[a-z_]*`' rule-guards.md | tr -d '`' | sort -u >"$tmp/guards.txt" || true
+[ -s "$tmp/guards.txt" ] || fail 'rule-guards.md does not name any check_* guard'
+while IFS= read -r guard_name; do
+	[ -n "$guard_name" ] || continue
+	grep -F "$guard_name()" scripts/validate.sh >/dev/null || fail "rule-guards.md names a guard that is not defined in scripts/validate.sh: $guard_name"
+done <"$tmp/guards.txt"
+
+if [ "$guards_only" -eq 0 ]; then
+	sh "$repo_dir/tests/install-smoke.sh"
+	sh "$repo_dir/tests/validate-guards-smoke.sh"
+fi
+
 printf 'Lyer（07） repository validation passed.\n'

@@ -20,7 +20,16 @@ if [ -z "${ASTER_ACME_ROOT:-}" ]; then
 fi
 export ASTER_ACME_ROOT
 
-bootstrap_checksum=$(cksum <"$repo_dir/bootstrap.md")
+digest_block() {
+	awk '
+		/^<!-- digest:start -->$/ { inside = 1; next }
+		/^<!-- digest:end -->$/ { inside = 0; next }
+		inside { print }
+	' "$repo_dir/$1"
+}
+
+digest_body=$(digest_block identity.md; printf '\n'; digest_block engineering-contract.md)
+bootstrap_checksum=$(printf '%s\n' "$digest_body" | cksum)
 
 render_project_rule() {
 	awk '
@@ -39,13 +48,14 @@ render_project_rule() {
 printf '# Lyer（07） Codex 自动加载入口\n\n'
 printf '<!-- lyer-07-bootstrap:start -->\n'
 printf '<!-- lyer-07-bootstrap-cksum: %s -->\n\n' "$bootstrap_checksum"
-cat "$repo_dir/bootstrap.md"
-printf '\n<!-- lyer-07-bootstrap:end -->\n\n'
+printf '每次会话必须立即生效的身份与行为摘要；它由 `identity.md` 与 `engineering-contract.md` 的 digest 块生成，完整规则以 canonical 文件为准。\n\n'
+printf '%s\n\n' "$digest_body"
+printf '<!-- lyer-07-bootstrap:end -->\n\n'
 printf '开始实质工作前，按顺序读取并遵守以下 canonical 文件：\n\n'
 printf '1. `%s/identity.md`\n' "$repo_dir"
 printf '2. `%s/engineering-contract.md`\n' "$repo_dir"
 printf '3. `%s/engineering-workflow.md`\n\n' "$repo_dir"
-printf '内嵌 bootstrap 负责让身份与执行习惯立即生效；链接文件仍是完整规则的唯一事实源。项目级规则只补充产品、架构、命令和验证细节，不复制 canonical 正文。\n\n'
+printf '内嵌摘要负责让身份与执行习惯立即生效；链接文件仍是完整规则的唯一事实源。项目级规则只补充产品、架构、命令和验证细节，不复制 canonical 正文。\n\n'
 printf '当前用户指令定义本次目标和范围。项目差异按最近的项目规则处理；除非用户明确改变，否则保留全局自主执行、证据边界、工作树保护、验证和自迭代规则。\n\n'
 printf '<!-- lyer-07-adapter:end -->\n\n'
 printf '%s\n\n' '---'

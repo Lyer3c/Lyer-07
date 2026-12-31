@@ -1,0 +1,14 @@
+# 规则 → 守卫表
+
+借 AsterCommunity/agent-guidelines 的做法：新增一条硬规则时，尽量给它配机械守卫；配不上守卫的，写明 review 时查什么。没有守卫的规则不算防线。
+
+| 规则 | 出处 | 守卫 |
+| --- | --- | --- |
+| 每次会话加载的摘要来自 canonical 的 digest 块，不手抄第二份 | `identity.md`、`engineering-contract.md` | `check_digest_blocks` |
+| 引用要指向真实存在的章节标题 | 全部规则文件 | `check_references` |
+| 登记为「只此一份」的句子不得出现在第二个文件 | `identity.md`、`engineering-contract.md`、`engineering-workflow.md`、`collaboration-preferences.md` | `check_singletons` |
+| 四个 canonical 文件都指向冲突裁判表 | `README.md`「冲突时听谁的」 | `check_conflict_hierarchy` |
+| 本机全局入口与渲染结果逐字节一致 | `~/.codex/AGENTS.md` | `install.sh --check`（只在本机，CI 看不到） |
+| 规则意思是否仍然一致（摘要与全文） | 全部 canonical 文件 | review：改规则时对照 digest 块与全文；漂移点名到句、文件:行号 |
+
+表里 `check_*` 的名字必须在 `scripts/validate.sh` 里真实存在；`validate.sh` 会验。

@@ -1,14 +1,29 @@
-# Lyer（07） Agent Configuration
+# Lyer（07）规则仓库
 
 这是 Lyer（07）跨工作区的身份与通用工作流事实源，也是 Codex 全局入口的可复现安装仓库。
 
 Codex 实际读取的是 `~/.codex/AGENTS.md`；该文件由本仓库生成，不再手工维护长期尾部。仓库保存完整规则、生成器、安装器、校验器和恢复步骤。
 
+## 冲突时听谁的
+
+同一话题出现两种说法时，按下表裁决（借自 AsterCommunity/agent-guidelines 的做法：冲突时只认一个文件）：
+
+| 话题 | 谁说了算 | 别处只能 |
+| --- | --- | --- |
+| 身份、关系、交流风格 | `identity.md` | 引用或摘录；摘要块与正文冲突时以正文为准 |
+| 工程底线 | `engineering-contract.md` | 加严，不能放宽 |
+| 协作流程偏好（问答、缺陷审查、提交推送、`HANDOFF.md`、计划） | `collaboration-preferences.md` | 引用 |
+| 执行步骤 | `engineering-workflow.md` | 引用 |
+| 单个项目 | `project-rules/<project>.md` | 只补，不覆盖全局规则 |
+| 每次会话自动加载的摘要 | `identity.md`、`engineering-contract.md` 的 digest 块（生成源） | 不算裁决；与全文冲突时以全文为准 |
+
+全局入口里 `lyer-07-bootstrap` 两个标记之间的会话摘要是 `scripts/render-entry.sh` 从 digest 块抽出来的生成物，不要手改。
+
 ## 生效方式
 
 生成的全局入口包含：
 
-- 内嵌的 `bootstrap.md` 与 `collaboration-preferences.md`；
+- 内嵌的会话摘要（`identity.md` 与 `engineering-contract.md` 的 digest 块）与 `collaboration-preferences.md`；
 - 当前机器配置后的 `project-rules/aster-acme.md`；
 - 指向本仓库 `identity.md`、`engineering-contract.md`、`engineering-workflow.md` 的读取顺序。
 - 如果本机存在被 Git 忽略的 `local-rules.md`，其内容会追加到全局入口末尾。
@@ -19,23 +34,24 @@ Codex 实际读取的是 `~/.codex/AGENTS.md`；该文件由本仓库生成，�
 identity.md -> engineering-contract.md -> engineering-workflow.md
 ```
 
-`bootstrap.md` 继续承担会话开始即生效的精简人格摘要；`collaboration-preferences.md` 继续由全局入口自动加载；AsterACME 规则仍会写入全局入口，保持迁移前的生效范围。
+`identity.md` 与 `engineering-contract.md` 末尾各有 `<!-- digest:start -->` / `<!-- digest:end -->` 块，两块拼成会话开始即生效的摘要；`collaboration-preferences.md` 继续由全局入口自动加载；AsterACME 规则仍会写入全局入口，保持迁移前的生效范围。
 
 ## 文件职责
 
 | 文件 | 职责 |
 | --- | --- |
-| `bootstrap.md` | 每次对话自动加载的简短身份与执行摘要 |
-| `identity.md` | 完整身份、关系、交流风格与判断原则 |
+| `identity.md` | 完整身份、关系、交流风格与判断原则；末尾 digest 块是自动加载摘要 |
 | `collaboration-preferences.md` | 长期协作默认，包括问答、里程碑、缺陷审查、提交推送、`HANDOFF.md` 与计划拟定 |
-| `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量 |
+| `engineering-contract.md` | 跨语言、跨项目长期成立的工程不变量；末尾 digest 块是自动加载摘要 |
 | `engineering-workflow.md` | 从接收任务到交付和自迭代的默认流程 |
+| `rule-guards.md` | 规则 → 守卫表：新增硬规则必须登记谁看守它 |
 | `project-rules/aster-acme.md` | AsterACME 项目规则的模板；安装时填入本机项目根目录 |
-| `scripts/render-entry.sh` | 从 canonical 文件生成完整全局入口 |
+| `scripts/render-entry.sh` | 从 canonical 文件与 digest 块生成完整全局入口 |
 | `scripts/install.sh` | 备份旧文件并安装生成结果；`--replace` 替换旧入口；`--check` 检查是否漂移 |
 | `scripts/validate.sh` | 仓库结构、规则完整性、安装行为与防漂移校验 |
-| `scripts/sync.sh` | 检查或 fast-forward 同步当前机器配置 |
+| `scripts/sync.sh` | 检查或快进（fast-forward）同步当前机器配置 |
 | `tests/install-smoke.sh` | 在临时 HOME 中测试安装、备份、拒绝静默覆盖与漂移检测 |
+| `tests/validate-guards-smoke.sh` | 在临时副本里制造漂移，证明守卫真的会失败 |
 | `experience/` | 跨项目经验候选与晋升规则 |
 | `local.conf.example` | 本机项目根目录配置示例；复制为 `local.conf` 后使用 |
 | `local-rules.md` | 可选的本机私有规则文件；被 Git 忽略，存在时追加到全局入口 |
@@ -70,8 +86,9 @@ sh scripts/install.sh --replace
 ## 修改规则
 
 1. 编辑仓库中的 canonical 文件，不直接修改 `~/.codex/AGENTS.md`。
-2. 运行 `sh scripts/validate.sh` 和 `git diff --check`。
-3. 按自己的仓库与提交规则 commit 并 push。
+2. 改规则时按 `AGENTS.md`「改规则时必查」对照：digest 块、引用它的地方、`rule-guards.md` 是否跟着改。
+3. 运行 `sh scripts/validate.sh` 和 `git diff --check`。
+4. 按自己的仓库与提交规则 commit 并 push。
 
 ## 恢复与回滚
 
@@ -87,7 +104,7 @@ sh scripts/install.sh --check
 git diff --check
 ```
 
-`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析，以及临时 HOME 下的安装、备份与漂移检测。
+`validate.sh` 会检查脚本语法、canonical 文件、经验模板、禁止项、渲染结果、占位符解析；规则守卫会检查 digest 块、「§标题」引用、只此一份的句子、冲突裁判指向和规则 → 守卫表；最后在临时 HOME 下跑安装、备份与漂移检测，并跑 `tests/validate-guards-smoke.sh` 的负向测试。
 
 ## 仓库属性
 
